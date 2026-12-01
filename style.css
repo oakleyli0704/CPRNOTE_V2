@@ -1,5 +1,11 @@
 /* CPRNOTE V2.2 - 後台與版本管理更新 */
 .no-scrollbar::-webkit-scrollbar { display: none; }
+.ios-login-help{margin-top:18px;font-size:13px;color:#475569;}
+.ios-login-help[hidden]{display:none!important;}
+.ios-login-help summary{cursor:pointer;color:#2563eb;}
+.ios-login-help button,.ios-login-help a{display:block;min-height:44px;margin-top:10px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;text-align:center;color:#1d4ed8;background:white;}
+.ios-login-help p{font-size:12px;line-height:1.6;margin-top:10px;}
+#desktop-login input,#desktop-login select,#desktop-login textarea{font-size:16px;touch-action:manipulation;-webkit-user-select:text;user-select:text;}
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         .btn-active:active { transform: scale(0.96); transition: transform 0.1s; }
         @keyframes flash {

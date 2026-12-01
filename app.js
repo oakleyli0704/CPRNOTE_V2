@@ -1,6 +1,6 @@
-// CPRNOTE V2.3.1 - 管路維護簡化與單位建立錯誤提示
-const CPRNOTE_APP_VERSION = "2.3.1";
-const CPRNOTE_RELEASE_DATE = "20261001";
+// CPRNOTE V2.3.2 - iOS Home Screen login input compatibility
+const CPRNOTE_APP_VERSION = "2.3.2";
+const CPRNOTE_RELEASE_DATE = "20261201";
 const CPRNOTE_COPYRIGHT_OWNER = "MentoLi";
 
 function applyCprNoteBranding(){
@@ -66,7 +66,8 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
         let restorePromptShown = false;
 
         // --- 全域點擊喚醒 iOS 音效機制 ---
-        document.addEventListener('click', function() {
+        document.addEventListener('click', function(event) {
+            if (event.target.closest?.('#desktop-app, input, textarea, select, [contenteditable="true"]')) return;
             if (audioEnabled) {
                 if (!audioCtx) {
                     const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -77,7 +78,8 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
                 }
             }
         }, { capture: true, once: false });
-        document.addEventListener('touchstart', function() {
+        document.addEventListener('touchstart', function(event) {
+            if (event.target.closest?.('#desktop-app, input, textarea, select, [contenteditable="true"]')) return;
             if (audioEnabled && audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
         }, { capture: true, once: false });
 
@@ -1638,6 +1640,10 @@ function shouldUseDesktopMode() {
 }
 
 function setAppMode(mode) {
+    if (mode !== currentAppMode) {
+        const focused = document.activeElement;
+        if (focused && focused !== document.body && typeof focused.blur === 'function') focused.blur();
+    }
     currentAppMode = mode;
     const mobileIds = ['header-bar','mobile-main','mobile-nav','modal-backdrop','toast','action-toast'];
     const desktop = document.getElementById('desktop-app');
@@ -2673,6 +2679,7 @@ let v176DesktopInitialized = false;
 let v176GlobalListenersBound = false;
 
 function getDeviceDefaultMode() {
+    if(new URLSearchParams(window.location.search).get('cpr-mode') === 'desktop') return 'desktop';
     const saved = localStorage.getItem(V176_DEFAULT_MODE_KEY);
     if(saved === 'mobile' || saved === 'desktop') return saved;
     return shouldUseDesktopMode() ? 'desktop' : 'mobile';
@@ -2713,12 +2720,13 @@ function openDeviceDrawer() {
     drawer?.setAttribute('aria-hidden','false');
 }
 
-function closeDeviceDrawer() {
+function closeDeviceDrawer(immediate = false) {
     const drawer = document.getElementById('device-drawer');
     const backdrop = document.getElementById('device-drawer-backdrop');
     drawer?.classList.remove('open');
     drawer?.setAttribute('aria-hidden','true');
-    setTimeout(() => backdrop?.classList.add('hidden'), 220);
+    if(immediate) backdrop?.classList.add('hidden');
+    else setTimeout(() => backdrop?.classList.add('hidden'), 220);
 }
 
 function setDeviceDefaultMode(mode) {
@@ -2784,7 +2792,7 @@ async function ensureDesktopModeReady() {
 }
 
 async function switchDeviceModeNow() {
-    closeDeviceDrawer();
+    closeDeviceDrawer(true);
     if(currentAppMode === 'desktop') await ensureMobileModeReady();
     else await ensureDesktopModeReady();
 }
